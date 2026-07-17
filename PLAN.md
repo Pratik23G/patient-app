@@ -16,7 +16,22 @@ Stack: Laravel 8 + MySQL + Laragon (Windows, PHP 7.4 32-bit — do not change)
 
 ---
 
-## Day 2 — Auth + Roles (HIPAA-critical)
+## Day 2 — Auth + Roles ✅ DONE
+
+- Installed Laravel Breeze (blade). Login/register/logout/dashboard working.
+- **IMPORTANT:** Breeze scaffolding assumed Vite + modern Node; project uses laravel-mix + Node 14. `npm run dev` would not build. Fix: switched `layouts/app.blade.php` and `layouts/guest.blade.php` to load **Tailwind + Alpine from CDN**. No npm build step needed — do NOT run `npm run dev`.
+- Breeze OVERWROTE `routes/web.php` and wiped the Day 1 patients route. Re-added: `Route::resource('patients', PatientController::class)->middleware('auth');`
+- `/patients` now redirects to /login when logged out (verified in incognito). ✅
+- Installed Spatie Permission 5.11. Added `HasRoles` trait to User model.
+- Created `RoleSeeder` → seeded roles: admin, doctor, nurse. ✅
+- Registered user: Pratik.
+
+### Next up before Day 3: assign Pratik the admin role (tinker):
+`php artisan tinker` then: `App\Models\User::first()->assignRole('admin');`
+
+---
+
+## Day 2 (original notes) — Auth + Roles (HIPAA-critical)
 
 **Goal:** Only logged-in users with the right role can see patient data.
 
