@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\PatientController;
 
 /*
 |--------------------------------------------------------------------------
@@ -17,6 +18,11 @@ Route::get('/', function () {
     return view('welcome');
 });
 
-use App\Http\Controllers\PatientController;
+Route::get('/dashboard', function () {
+    return view('dashboard');
+})->middleware(['auth'])->name('dashboard');
 
-Route::resource('patients', PatientController::class);
+// Patient records — locked behind login (HIPAA: no auth, no access)
+Route::resource('patients', PatientController::class)->middleware('auth');
+
+require __DIR__.'/auth.php';
