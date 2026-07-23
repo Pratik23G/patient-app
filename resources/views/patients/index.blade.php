@@ -3,7 +3,9 @@
 <head><title>Patients</title></head>
 <body>
     <h1>Patients</h1>
-    <a href="{{ route('patients.create') }}">Add New Patient</a>
+    @hasanyrole('admin|doctor')
+        <a href="{{ route('patients.create') }}">Add New Patient</a>
+    @endhasanyrole
 
     @if(session('success'))
         <p style="color:green">{{ session('success') }}</p>
@@ -20,13 +22,17 @@
             <td>{{ $patient->diagnosis }}</td>
             <td>{{ $patient->assigned_doctor }}</td>
             <td>
-                <a href="{{ route('patients.show', $patient) }}">View</a> |
-                <a href="{{ route('patients.edit', $patient) }}">Edit</a> |
-                <form action="{{ route('patients.destroy', $patient) }}" method="POST" style="display:inline">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" onclick="return confirm('Delete?')">Delete</button>
-                </form>
+                <a href="{{ route('patients.show', $patient) }}">View</a>
+                @hasanyrole('admin|doctor')
+                    | <a href="{{ route('patients.edit', $patient) }}">Edit</a>
+                @endhasanyrole
+                @role('admin')
+                    | <form action="{{ route('patients.destroy', $patient) }}" method="POST" style="display:inline">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" onclick="return confirm('Delete?')">Delete</button>
+                    </form>
+                @endrole
             </td>
         </tr>
         @endforeach
