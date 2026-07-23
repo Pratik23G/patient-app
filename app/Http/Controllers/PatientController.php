@@ -8,6 +8,19 @@ use Illuminate\Http\Request;
 class PatientController extends Controller
 {
     /**
+     * Role gates — enforced server-side, so hiding buttons in the view
+     * is backed up by real protection (nurse can't edit via direct URL).
+     * admin  = everything
+     * doctor = view + add/edit (no delete)
+     * nurse  = view only
+     */
+    public function __construct()
+    {
+        $this->middleware('role:admin|doctor')->only(['create', 'store', 'edit', 'update']);
+        $this->middleware('role:admin')->only(['destroy']);
+    }
+
+    /**
      * Display a listing of the resource.
      *
     //  * @return \Illuminate\Http\Response

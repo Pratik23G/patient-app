@@ -60,7 +60,22 @@ php artisan migrate
 
 ---
 
-## Day 3 — Role-Based Access + Audit Logging
+## Day 3 — Role-Based Access + Audit Logging ✅ DONE
+
+Scope decision: kept it simple — doctor can edit ALL patients (skipped per-doctor ownership / doctor_id schema change). admin=full, doctor=view+add/edit, nurse=view-only.
+
+- Registered Spatie `role` middleware in `app/Http/Kernel.php` (v5 namespace: `Spatie\Permission\Middlewares\` — PLURAL). If missing → 500.
+- `PatientController` constructor guards: `role:admin|doctor` on create/store/edit/update; `role:admin` on destroy. Server-side, not just UI.
+- `resources/views/patients/index.blade.php`: wrapped Add in `@hasanyrole('admin|doctor')`, Edit in `@hasanyrole('admin|doctor')`, Delete in `@role('admin')`.
+- Installed `owen-it/laravel-auditing` v13.7. Published config + migration, created `audits` table.
+- `Patient` model: `implements Auditable`, `use \OwenIt\Auditing\Auditable;`, and `$auditEvents = ['created','updated','deleted','retrieved']` — 'retrieved' logs VIEWS too (verbose but HIPAA-complete).
+- VERIFIED: nurse sees View only; nurse hitting /patients/2/edit → 403; admin edits fine; audits table logs user_id + event + url + ip + timestamp. ✅
+
+Note: to test roles, swap own role in tinker: `App\Models\User::first()->syncRoles('nurse')` then back to 'admin'.
+
+---
+
+## Day 3 (original notes) — Role-Based Access + Audit Logging
 
 **Goal:** Each role sees only what they're allowed to. All access is logged.
 
